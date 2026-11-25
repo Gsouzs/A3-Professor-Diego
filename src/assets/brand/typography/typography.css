@@ -1,0 +1,39 @@
+/* ==========================================================
+   Comparaí — Tipografia
+   Opção A (recomendada): Google Fonts — descomente a linha abaixo
+   e remova os @font-face locais.
+   @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap");
+   Opção B: arquivos locais (pasta typography/fonts). Ajuste o caminho.
+   ========================================================== */
+@font-face { font-family: "Poppins"; src: url("./fonts/Poppins-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("./fonts/Poppins-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("./fonts/Poppins-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("./fonts/Inter-Variable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --font-heading: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+
+  /* Hierarquia (desktop; reduza ~20% em telas < 576px) */
+  --fs-display: 2.5rem;  --lh-display: 1.2;   /* 40/48 · Poppins 700 */
+  --fs-h2: 2rem;         --lh-h2: 1.25;       /* 32/40 · Poppins 600 */
+  --fs-h3: 1.5rem;       --lh-h3: 1.33;       /* 24/32 · Poppins 600 */
+  --fs-h4: 1.25rem;      --lh-h4: 1.4;        /* 20/28 · Poppins 600 */
+  --fs-body: 1rem;       --lh-body: 1.5;      /* 16/24 · Inter 400   */
+  --fs-small: 0.8125rem; --lh-small: 1.38;    /* 13/18 · Inter 500   */
+  --fs-price: 1.5rem;                         /* Poppins 700, tabular */
+}
+
+body { font-family: var(--font-body); font-size: var(--fs-body); line-height: var(--lh-body); }
+h1, .h1, h2, .h2, h3, .h3, h4, .h4, .display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+  font-family: var(--font-heading); letter-spacing: -0.01em;
+}
+h1, .h1 { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: 700; }
+h2, .h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 600; }
+h3, .h3 { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 600; }
+h4, .h4 { font-size: var(--fs-h4); line-height: var(--lh-h4); font-weight: 600; }
+small, .small, .caption { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 500; }
+.price { font-family: var(--font-heading); font-weight: 700; font-size: var(--fs-price); font-variant-numeric: tabular-nums; }
+@media (max-width: 575.98px) {
+  :root { --fs-display: 2rem; --fs-h2: 1.625rem; --fs-h3: 1.25rem; }
+}

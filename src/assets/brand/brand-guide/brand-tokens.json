@@ -1,0 +1,17 @@
+{
+  "name": "Comparaí",
+  "color": {
+    "primary":      { "name": "Esmeralda Comparaí", "hex": "#0B9A63", "rgb": [11, 154, 99] },
+    "primaryDark":  { "name": "Esmeralda profundo", "hex": "#067A4E", "rgb": [6, 122, 78] },
+    "primaryLight": { "name": "Esmeralda luminoso", "hex": "#2ED193", "rgb": [46, 209, 147] },
+    "mint":         { "name": "Menta",              "hex": "#E7F7F0", "rgb": [231, 247, 240] },
+    "ink":          { "name": "Grafite",            "hex": "#15191E", "rgb": [21, 25, 30] },
+    "slate":        { "name": "Ardósia",            "hex": "#5A6472", "rgb": [90, 100, 114] },
+    "mist":         { "name": "Névoa",              "hex": "#E4E8EC", "rgb": [228, 232, 236] },
+    "paper":        { "name": "Papel",              "hex": "#F7F8FA", "rgb": [247, 248, 250] },
+    "white":        { "name": "Branco",             "hex": "#FFFFFF", "rgb": [255, 255, 255] },
+    "amber":        { "name": "Âmbar economia",     "hex": "#FFB224", "rgb": [255, 178, 36] }
+  },
+  "font": { "heading": "Poppins", "body": "Inter" },
+  "logo": { "clearSpace": "2X (X = espessura do anel do C)", "minWidthPx": { "horizontal": 120, "vertical": 64, "wordmark": 80, "symbol": 24 } }
+}

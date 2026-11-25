@@ -1,0 +1,77 @@
+/* ==========================================================
+   Comparaí — tokens da marca + ajustes do Bootstrap 5.3
+   Importe DEPOIS do Bootstrap (ver main.jsx).
+   ========================================================== */
+:root {
+  --cmp-green: #0b9a63;        /* Esmeralda Comparaí */
+  --cmp-green-dark: #067a4e;   /* Esmeralda profundo — botões com texto branco */
+  --cmp-green-light: #2ed193;  /* Esmeralda luminoso — fundos escuros */
+  --cmp-mint: #e7f7f0;
+  --cmp-ink: #15191e;
+  --cmp-slate: #5a6472;
+  --cmp-mist: #e4e8ec;
+  --cmp-paper: #f7f8fa;
+  --cmp-amber: #ffb224;
+
+  --font-heading: "Poppins", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+
+  /* Bootstrap */
+  --bs-primary: var(--cmp-green);
+  --bs-primary-rgb: 11, 154, 99;
+  --bs-primary-text-emphasis: var(--cmp-green-dark);
+  --bs-primary-bg-subtle: var(--cmp-mint);
+  --bs-primary-border-subtle: #b5e6d1;
+  --bs-body-color: var(--cmp-ink);
+  --bs-body-color-rgb: 21, 25, 30;
+  --bs-secondary-color: var(--cmp-slate);
+  --bs-body-font-family: var(--font-body);
+  --bs-border-color: var(--cmp-mist);
+  --bs-link-color: var(--cmp-green-dark);
+  --bs-link-color-rgb: 6, 122, 78;
+  --bs-link-hover-color: #055f3d;
+  --bs-link-hover-color-rgb: 5, 95, 61;
+  --bs-focus-ring-color: rgba(11, 154, 99, 0.3);
+  --bs-border-radius: 0.625rem;
+}
+
+[data-bs-theme="dark"] {
+  --bs-primary: var(--cmp-green-light);
+  --bs-primary-rgb: 46, 209, 147;
+  --bs-body-bg: var(--cmp-ink);
+  --bs-body-color: #eef1f4;
+  --bs-link-color: var(--cmp-green-light);
+  --bs-link-color-rgb: 46, 209, 147;
+}
+
+h1, h2, h3, h4, h5, h6, .navbar-brand, .btn { font-family: var(--font-heading); }
+
+/* Botão primário com contraste AA (branco sobre Esmeralda profundo) */
+.btn-primary {
+  --bs-btn-bg: var(--cmp-green-dark);
+  --bs-btn-border-color: var(--cmp-green-dark);
+  --bs-btn-hover-bg: #055f3d;
+  --bs-btn-hover-border-color: #055f3d;
+  --bs-btn-active-bg: #044d32;
+  --bs-btn-active-border-color: #044d32;
+  --bs-btn-disabled-bg: var(--cmp-green);
+  --bs-btn-disabled-border-color: var(--cmp-green);
+  --bs-btn-font-weight: 600;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--cmp-green-dark);
+  --bs-btn-border-color: var(--cmp-green);
+  --bs-btn-hover-bg: var(--cmp-green-dark);
+  --bs-btn-hover-border-color: var(--cmp-green-dark);
+  --bs-btn-active-bg: #044d32;
+}
+
+/* Utilitários da marca */
+.bg-mint { background-color: var(--cmp-mint) !important; }
+.text-ink { color: var(--cmp-ink) !important; }
+.price { font-family: var(--font-heading); font-weight: 700; font-variant-numeric: tabular-nums; }
+.price-best { color: var(--cmp-green-dark); }
+.badge-deal { background: var(--cmp-amber); color: var(--cmp-ink); font-weight: 600; }
+
+/* Logo */
+.brand-logo { display: block; width: auto; max-width: 100%; }

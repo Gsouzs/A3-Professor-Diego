@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext.jsx";
 
 import "bootstrap/dist/css/bootstrap.min.css";
+import "./assets/brand/typography/typography.css";
 import "./index.css";
 
 import App from "./App.jsx";

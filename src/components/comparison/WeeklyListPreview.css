@@ -1,0 +1,153 @@
+.preview-card {
+  background-color: var(--color-white);
+  color: var(--color-graphite);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.14);
+  border: 1px solid var(--color-mist);
+  width: 100%;
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.preview-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.3;
+  color: var(--color-graphite);
+  margin-bottom: 2px;
+}
+
+.preview-subtitle {
+  display: block;
+  font-size: 13px;
+  color: var(--color-slate);
+}
+
+.preview-badge-updated {
+  background-color: var(--color-mint);
+  color: var(--color-emerald-deep);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.preview-market-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.preview-market-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-mist);
+  background-color: var(--color-white);
+}
+
+.preview-market-item.is-best {
+  border: 1.5px solid var(--color-emerald);
+  background-color: rgba(231, 247, 240, 0.35);
+}
+
+.preview-market-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.preview-rank {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--color-paper);
+  color: var(--color-slate);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview-market-item.is-best .preview-rank {
+  background-color: var(--color-emerald);
+  color: var(--color-white);
+}
+
+.preview-market-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-graphite);
+}
+
+.preview-market-distance {
+  font-size: 12px;
+  color: var(--color-slate);
+}
+
+.preview-badge-amber {
+  background-color: var(--color-amber);
+  color: var(--color-graphite);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.preview-price {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--color-graphite);
+  white-space: nowrap;
+}
+
+.preview-market-item.is-best .preview-price {
+  color: var(--color-emerald-deep);
+}
+
+.preview-footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-mist);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--color-slate);
+}
+
+.preview-savings {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--color-emerald-deep);
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .preview-card {
+    padding: 24px;
+  }
+
+  .preview-market-item {
+    padding: 12px 16px;
+  }
+}

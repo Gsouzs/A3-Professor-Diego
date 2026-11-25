@@ -1,0 +1,104 @@
+.login-form-container {
+  width: 100%;
+  text-align: left;
+}
+
+.login-form-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.25;
+  color: var(--color-graphite);
+  margin-bottom: 6px;
+}
+
+.login-form-subtitle {
+  font-size: 14px;
+  color: var(--color-slate);
+  margin-bottom: 24px;
+}
+
+.login-form-error {
+  background-color: #fde8e8;
+  color: #b91c1c;
+  border: 1px solid #f8b4b4;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 18px;
+}
+
+.login-form-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  font-size: 13px;
+}
+
+.login-form-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--color-graphite);
+  user-select: none;
+}
+
+.login-form-remember input {
+  accent-color: var(--color-emerald-deep);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.login-form-forgot {
+  color: var(--color-emerald-deep);
+  font-weight: 600;
+}
+
+.login-form-forgot:hover {
+  text-decoration: underline;
+}
+
+.login-form-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  color: var(--color-slate);
+  font-size: 12px;
+}
+
+.login-form-divider::before,
+.login-form-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--color-mist);
+}
+
+.login-form-signup {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--color-slate);
+}
+
+.login-form-signup a,
+.login-form-signup button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-emerald-deep);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.login-form-signup a:hover,
+.login-form-signup button:hover {
+  text-decoration: underline;
+}

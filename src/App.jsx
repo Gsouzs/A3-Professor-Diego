@@ -1,19 +1,71 @@
-
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, Link } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
 
 import Login from "./pages/Login";
 import Home from "./pages/Home";
 
+function PrivateRoute({ children }) {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? children : <Navigate to="/" replace />;
+}
+
+function PublicRoute({ children }) {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <Navigate to="/inicio" replace /> : children;
+}
+
 function Placeholder({ title }) {
+  const { logout } = useAuth();
+
   return (
-    <div className="container py-5">
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "12px",
+        padding: "24px",
+        backgroundColor: "var(--color-paper)",
+        textAlign: "center",
+      }}
+    >
       <h2>{title}</h2>
-      <p className="text-muted">
+      <p style={{ color: "var(--color-slate)" }}>
         Esta funcionalidade será desenvolvida em breve.
       </p>
-      <a href="/inicio" className="btn btn-outline-primary">
-        Voltar ao início
-      </a>
+      <div style={{ display: "flex", gap: "12px", marginTop: "8px" }}>
+        <Link
+          to="/inicio"
+          style={{
+            padding: "10px 20px",
+            backgroundColor: "var(--color-emerald-deep)",
+            color: "var(--color-white)",
+            borderRadius: "10px",
+            fontFamily: "var(--font-display)",
+            fontWeight: 600,
+            fontSize: "14px",
+          }}
+        >
+          Voltar ao início
+        </Link>
+        <button
+          type="button"
+          onClick={logout}
+          style={{
+            padding: "10px 20px",
+            backgroundColor: "var(--color-white)",
+            color: "var(--color-graphite)",
+            border: "1px solid var(--color-mist)",
+            borderRadius: "10px",
+            fontSize: "14px",
+            cursor: "pointer",
+          }}
+        >
+          Sair
+        </button>
+      </div>
     </div>
   );
 }
@@ -21,32 +73,67 @@ function Placeholder({ title }) {
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Login />} />
-      <Route path="/inicio" element={<Home />} />
+      <Route
+        path="/"
+        element={
+          <PublicRoute>
+            <Login />
+          </PublicRoute>
+        }
+      />
+
+      <Route
+        path="/inicio"
+        element={
+          <PrivateRoute>
+            <Home />
+          </PrivateRoute>
+        }
+      />
 
       <Route
         path="/minha-lista"
-        element={<Placeholder title="Minha Lista" />}
+        element={
+          <PrivateRoute>
+            <Placeholder title="Minha Lista" />
+          </PrivateRoute>
+        }
       />
 
       <Route
         path="/produtos"
-        element={<Placeholder title="Buscar Produtos" />}
+        element={
+          <PrivateRoute>
+            <Placeholder title="Buscar Produtos" />
+          </PrivateRoute>
+        }
       />
 
       <Route
         path="/mercados"
-        element={<Placeholder title="Mercados Próximos" />}
+        element={
+          <PrivateRoute>
+            <Placeholder title="Mercados Próximos" />
+          </PrivateRoute>
+        }
       />
 
       <Route
         path="/comparar"
-        element={<Placeholder title="Comparar Preços" />}
+        element={
+          <PrivateRoute>
+            <Placeholder title="Comparar Preços" />
+          </PrivateRoute>
+        }
       />
 
       <Route
         path="/enderecos"
-        element={<Placeholder title="Meus Endereços" />}
+        element={
+          <PrivateRoute>
+            <Placeholder title="Meus Endereços" />
+          </PrivateRoute>
+        }
       />
 
       <Route path="*" element={<Navigate to="/" replace />} />

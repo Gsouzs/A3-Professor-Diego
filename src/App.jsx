@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/Login";
 import Home from "./pages/Home";
+import MinhaLista from "./pages/minha-lista/page.jsx";
 
 function Placeholder({ title }) {
   return (
@@ -26,8 +27,7 @@ function App() {
 
       <Route
         path="/minha-lista"
-        element={<Placeholder title="Minha Lista" />}
-      />
+        element={<MinhaLista />} />
 
       <Route
         path="/produtos"

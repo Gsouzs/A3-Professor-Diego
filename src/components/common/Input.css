@@ -1,0 +1,54 @@
+.cmp-field {
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.cmp-field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-graphite);
+  margin-bottom: 6px;
+}
+
+.cmp-field-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cmp-field-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-graphite);
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-mist);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.cmp-field-input:focus {
+  border-color: var(--color-emerald);
+  background-color: var(--color-white);
+}
+
+.cmp-field-input--password {
+  padding-right: 44px;
+}
+
+.cmp-field-toggle {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--color-slate);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}

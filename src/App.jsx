@@ -3,6 +3,8 @@ import { useAuth } from "./context/AuthContext";
 
 import Login from "./pages/Login";
 import Home from "./pages/Home";
+import Markets from "./pages/Markets";
+import "./App.css";
 
 function PrivateRoute({ children }) {
   const { isAuthenticated } = useAuth();
@@ -18,50 +20,19 @@ function Placeholder({ title }) {
   const { logout } = useAuth();
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "12px",
-        padding: "24px",
-        backgroundColor: "var(--color-paper)",
-        textAlign: "center",
-      }}
-    >
+    <div className="placeholder-container">
       <h2>{title}</h2>
-      <p style={{ color: "var(--color-slate)" }}>
+      <p className="placeholder-description">
         Esta funcionalidade será desenvolvida em breve.
       </p>
-      <div style={{ display: "flex", gap: "12px", marginTop: "8px" }}>
-        <Link
-          to="/inicio"
-          style={{
-            padding: "10px 20px",
-            backgroundColor: "var(--color-emerald-deep)",
-            color: "var(--color-white)",
-            borderRadius: "10px",
-            fontFamily: "var(--font-display)",
-            fontWeight: 600,
-            fontSize: "14px",
-          }}
-        >
+      <div className="placeholder-actions">
+        <Link to="/inicio" className="placeholder-btn-primary">
           Voltar ao início
         </Link>
         <button
           type="button"
           onClick={logout}
-          style={{
-            padding: "10px 20px",
-            backgroundColor: "var(--color-white)",
-            color: "var(--color-graphite)",
-            border: "1px solid var(--color-mist)",
-            borderRadius: "10px",
-            fontSize: "14px",
-            cursor: "pointer",
-          }}
+          className="placeholder-btn-secondary"
         >
           Sair
         </button>
@@ -113,7 +84,7 @@ function App() {
         path="/mercados"
         element={
           <PrivateRoute>
-            <Placeholder title="Mercados Próximos" />
+            <Markets />
           </PrivateRoute>
         }
       />

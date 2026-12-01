@@ -1,1 +1,52 @@
-/* removi para não dar conflito com alguma coisa */
+.placeholder-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background-color: var(--color-paper);
+  text-align: center;
+}
+
+.placeholder-description {
+  color: var(--color-slate);
+}
+
+.placeholder-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.placeholder-btn-primary {
+  padding: 10px 20px;
+  background-color: var(--color-emerald-deep);
+  color: var(--color-white);
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.placeholder-btn-primary:hover {
+  opacity: 0.92;
+}
+
+.placeholder-btn-secondary {
+  padding: 10px 20px;
+  background-color: var(--color-white);
+  color: var(--color-graphite);
+  border: 1px solid var(--color-mist);
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.placeholder-btn-secondary:hover {
+  background-color: var(--color-paper);
+}

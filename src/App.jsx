@@ -1,15 +1,11 @@
 import { Routes, Route, Navigate, Link } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
+import { MainLayout } from "./layouts/MainLayout";
 
 import Login from "./pages/Login";
 import Home from "./pages/Home";
 import Markets from "./pages/Markets";
 import "./App.css";
-
-function PrivateRoute({ children }) {
-  const { isAuthenticated } = useAuth();
-  return isAuthenticated ? children : <Navigate to="/" replace />;
-}
 
 function PublicRoute({ children }) {
   const { isAuthenticated } = useAuth();
@@ -17,8 +13,6 @@ function PublicRoute({ children }) {
 }
 
 function Placeholder({ title }) {
-  const { logout } = useAuth();
-
   return (
     <div className="placeholder-container">
       <h2>{title}</h2>
@@ -29,13 +23,6 @@ function Placeholder({ title }) {
         <Link to="/inicio" className="placeholder-btn-primary">
           Voltar ao início
         </Link>
-        <button
-          type="button"
-          onClick={logout}
-          className="placeholder-btn-secondary"
-        >
-          Sair
-        </button>
       </div>
     </div>
   );
@@ -53,59 +40,14 @@ function App() {
         }
       />
 
-      <Route
-        path="/inicio"
-        element={
-          <PrivateRoute>
-            <Home />
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/minha-lista"
-        element={
-          <PrivateRoute>
-            <Placeholder title="Minha Lista" />
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/produtos"
-        element={
-          <PrivateRoute>
-            <Placeholder title="Buscar Produtos" />
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/mercados"
-        element={
-          <PrivateRoute>
-            <Markets />
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/comparar"
-        element={
-          <PrivateRoute>
-            <Placeholder title="Comparar Preços" />
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/enderecos"
-        element={
-          <PrivateRoute>
-            <Placeholder title="Meus Endereços" />
-          </PrivateRoute>
-        }
-      />
+      <Route element={<MainLayout />}>
+        <Route path="/inicio" element={<Home />} />
+        <Route path="/minha-lista" element={<Placeholder title="Minha Lista" />} />
+        <Route path="/produtos" element={<Placeholder title="Buscar Produtos" />} />
+        <Route path="/mercados" element={<Markets />} />
+        <Route path="/comparar" element={<Placeholder title="Comparar Preços" />} />
+        <Route path="/enderecos" element={<Placeholder title="Meus Endereços" />} />
+      </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -1,0 +1,80 @@
+.app-topbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--cmp-mist, #e4e8ec);
+  position: relative;
+  z-index: 40;
+}
+
+.app-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading, "Poppins", "Segoe UI", system-ui, sans-serif);
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--cmp-ink, #15191e);
+  text-decoration: none;
+}
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.app-nav-link {
+  padding-bottom: 4px;
+  font-size: 0.875rem;
+  color: var(--cmp-slate, #5a6472);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.app-nav-link:hover {
+  color: var(--cmp-green-dark, #067a4e);
+}
+
+.app-nav-link.is-active {
+  color: var(--cmp-ink, #15191e);
+  font-weight: 600;
+  border-bottom-color: var(--cmp-green, #0b9a63);
+}
+
+.app-nav-exit {
+  padding: 7px 16px;
+  background: none;
+  border: 1px solid var(--cmp-mist, #e4e8ec);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: var(--cmp-slate, #5a6472);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.app-nav-exit:hover {
+  color: var(--cmp-green-dark, #067a4e);
+  border-color: var(--cmp-green, #0b9a63);
+}
+
+@media (max-width: 575.98px) {
+  .app-topbar-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .app-nav {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+}

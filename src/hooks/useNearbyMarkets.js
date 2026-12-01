@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
 
 
-function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+function calculateDistanceKm(lat1, lon1, lat2, lon2) { // Haversine 2 * R * asin(sqrt(sin((lat2 - lat1) / 2)^2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2)^2))
   const toRad = (value) => (value * Math.PI) / 180;
-  const R = 6371; // Raio da Terra
+  const R = 6371; // Raio terra
 
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);
@@ -20,6 +20,29 @@ function calculateDistanceKm(lat1, lon1, lat2, lon2) {
 
   return Number((R * c).toFixed(1));
 }
+
+
+function getInitials(name) {
+    const clean = name.replace(/supermercado|mercado|hipermercado|[-–—]/gi, ' ').trim();
+    const words = clean.split(/\s+/).filter(Boolean);
+    if (words.length >= 2){
+        return (words[0][0] + words[1][0]).toUpperCase();
+    } else {
+        return (words[0].slice(0,2) || 'MC').toUpperCase();
+    }
+}
+
+function getSimulatedBasketPrice(id, index) {
+    let hash = 0;
+    for (let i = 0; i < id.length; i++) {
+        hash = id.charCodeAt(i) + ((hash << 5) - hash);
+    }
+
+    const base = 185 + (Math.abs(hash + index * 17) % 42);
+    const cents = (Math.abs(hash) % 90) + 10;
+    return Number(`${base}.${cents}`);
+}
+
 
 export function useNearbyMarkets(location) {
 
@@ -66,7 +89,7 @@ export function useNearbyMarkets(location) {
                 const todayIndex = (new Date().getDay() + 6) % 7;
 
                 const formattedMarkets = (places || [])
-                    .map((place) => ({
+                    .map((place, index) => ({
                         id: place.id,
                         name: place.displayName,
                         address: place.formattedAddress,
@@ -83,10 +106,20 @@ export function useNearbyMarkets(location) {
                             place.location.lat(),
                             place.location.lng()
                         ),
+                        initials: getInitials(place.displayName),
+                        estimatedTotal: getSimulatedBasketPrice(place.id, index)
                     }))
                     .sort((a, b) => a.distanceKm - b.distanceKm);
 
-                setMarkets(formattedMarkets);
+                const minPrice = Math.min(...formattedMarkets.map((m) => m.estimatedTotal));
+                const withBestFlag = formattedMarkets
+                .map((m) => ({
+                    ...m,
+                    isBestPrice: m.estimatedTotal === minPrice,
+                }))
+                .sort((a, b) => a.distanceKm - b.distanceKm);
+
+                setMarkets(withBestFlag);
             } catch (error) {
                 console.error("Erro detalhado do Places:", error);
                 setMarketsError("Não foi possível carregar os mercados próximos.");

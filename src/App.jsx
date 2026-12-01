@@ -3,7 +3,9 @@ import { useAuth } from "./context/AuthContext";
 
 import Login from "./pages/Login";
 import Home from "./pages/Home";
+import Products from "./pages/Products";
 import Markets from "./pages/Markets";
+
 import "./App.css";
 
 function PrivateRoute({ children }) {
@@ -75,7 +77,7 @@ function App() {
         path="/produtos"
         element={
           <PrivateRoute>
-            <Placeholder title="Buscar Produtos" />
+            <Products />
           </PrivateRoute>
         }
       />

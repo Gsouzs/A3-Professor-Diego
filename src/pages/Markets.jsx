@@ -68,14 +68,6 @@ function MarketsContent ({ location, loading, error }) {
                     <aside className="markets-sheet-panel">
                         <div className="sheet-drag-handle mobile-only" />
 
-                        <div className="sheet-brand-header desktop-only">
-                            <Link to="/inicio" className="sheet-brand-logo">
-                                <img className="brand-c-icon" src={chevronLeftIcon} alt="Voltar" width="18" height="18" />
-                                <span>Comparaí</span>
-                            </Link>
-                            <span className="user-avatar-badge">Nome</span>
-                        </div>
-
                         <div className="sheet-title-row">
                             <div>
                                 <h2>Mercados próximos</h2>

@@ -1,5 +1,5 @@
 .placeholder-container {
-  min-height: 100vh;
+  min-height: calc(100dvh - 102px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8,6 +8,13 @@
   padding: 24px;
   background-color: var(--color-paper);
   text-align: center;
+  box-sizing: border-box;
+}
+
+@media (min-width: 576px) {
+  .placeholder-container {
+    min-height: calc(100dvh - 67px);
+  }
 }
 
 .placeholder-description {
@@ -34,19 +41,4 @@
 
 .placeholder-btn-primary:hover {
   opacity: 0.92;
-}
-
-.placeholder-btn-secondary {
-  padding: 10px 20px;
-  background-color: var(--color-white);
-  color: var(--color-graphite);
-  border: 1px solid var(--color-mist);
-  border-radius: 10px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.placeholder-btn-secondary:hover {
-  background-color: var(--color-paper);
 }

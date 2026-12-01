@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./Products.css";
+import cartIcon from ../assets/icons/cart.svg;
 
 const API_BUSCA = "https://search.openfoodfacts.org/search";
 const API_PRECOS = "https://prices.openfoodfacts.org/api/v1/prices";
@@ -248,7 +249,7 @@ function Products() {
                       <img src={produto.image_url} alt={produto.product_name} />
                     ) : (
                       <span className="produto-sem-imagem" aria-hidden="true">
-                        🛒
+                        <img src={cartIcon} alt="" width="15" height="15" />
                       </span>
                     )}
                   </div>

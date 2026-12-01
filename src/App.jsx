@@ -4,7 +4,9 @@ import { MainLayout } from "./layouts/MainLayout";
 
 import Login from "./pages/Login";
 import Home from "./pages/Home";
+import Products from "./pages/Products";
 import Markets from "./pages/Markets";
+
 import "./App.css";
 
 function PublicRoute({ children }) {
@@ -43,7 +45,7 @@ function App() {
       <Route element={<MainLayout />}>
         <Route path="/inicio" element={<Home />} />
         <Route path="/minha-lista" element={<Placeholder title="Minha Lista" />} />
-        <Route path="/produtos" element={<Placeholder title="Buscar Produtos" />} />
+        <Route path="/produtos" element={<Products />} />
         <Route path="/mercados" element={<Markets />} />
         <Route path="/comparar" element={<Placeholder title="Comparar Preços" />} />
         <Route path="/enderecos" element={<Placeholder title="Meus Endereços" />} />

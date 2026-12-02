@@ -40,6 +40,18 @@ function tempoRelativo(iso) {
   return dias === 1 ? "há 1 dia" : `há ${dias} dias`;
 }
 
+function nomeApresentavel(texto) {
+  const limpo = texto.trim().toLowerCase();
+  if (limpo === "") return "Produto sem nome";
+  return limpo.charAt(0).toUpperCase() + limpo.slice(1);
+}
+
+function extrairUnidade(texto) {
+  const achado = texto.match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|un|pct|cx|dz)\b/i);
+  if (!achado) return "";
+  return `${achado[1].replace(".", ",")} ${achado[2].toLowerCase()}`;
+}
+
 function lerLista() {
   try {
     const bruto = window.localStorage.getItem(CHAVE_LISTA);
@@ -90,8 +102,8 @@ function agruparPorProduto(registros) {
     const valor = Number(registro.valor);
     if (!Number.isFinite(valor) || valor <= 0) continue;
 
-    const chave = registro.gtin || registro.desc;
-    if (!chave) continue;
+    const id = registro.gtin || registro.desc;
+    if (!id) continue;
 
     const estabelecimento = registro.estabelecimento || {};
     const oferta = {
@@ -106,14 +118,14 @@ function agruparPorProduto(registros) {
       data: registro.datahora || "",
     };
 
-    const atual = mapa.get(chave);
+    const atual = mapa.get(id);
     if (atual) {
       atual.ofertas.push(oferta);
       continue;
     }
 
-    mapa.set(chave, {
-      chave,
+    mapa.set(id, {
+      id,
       gtin: registro.gtin || "",
       desc: registro.desc || "Produto sem nome",
       ofertas: [oferta],
@@ -161,6 +173,7 @@ function Products() {
   const [imagens, setImagens] = useState({});
   const [lista, setLista] = useState([]);
   const [formAberto, setFormAberto] = useState("");
+  const [rascunhoQuantidade, setRascunhoQuantidade] = useState("1");
   const [rascunhoPreco, setRascunhoPreco] = useState("");
   const [rascunhoMercado, setRascunhoMercado] = useState("");
   const [pagina, setPagina] = useState(1);
@@ -203,8 +216,8 @@ function Products() {
     };
   }, [pagina, produtos]);
 
-  function naLista(chave) {
-    return lista.find((item) => item.chave === chave);
+  function naLista(id) {
+    return lista.find((item) => item.id === id);
   }
 
   function atualizarLista(itens) {
@@ -213,46 +226,49 @@ function Products() {
   }
 
   function abrirForm(produto) {
-    const existente = naLista(produto.chave);
-    setFormAberto(produto.chave);
+    const existente = naLista(produto.id);
+    setFormAberto(produto.id);
+    setRascunhoQuantidade(String(existente?.quantity || 1));
     setRascunhoPreco(
-      existente && typeof existente.preco === "number"
-        ? String(existente.preco).replace(".", ",")
-        : String(produto.menor.valor.toFixed(2)).replace(".", ",")
+      typeof existente?.unitPrice === "number"
+        ? existente.unitPrice.toFixed(2).replace(".", ",")
+        : produto.menor.valor.toFixed(2).replace(".", ",")
     );
-    setRascunhoMercado(existente?.mercado || produto.menor.mercado);
+    setRascunhoMercado(existente?.market || produto.menor.mercado);
   }
 
   function fecharForm() {
     setFormAberto("");
+    setRascunhoQuantidade("1");
     setRascunhoPreco("");
     setRascunhoMercado("");
   }
 
   function salvarNaLista(produto) {
-    const limpo = rascunhoPreco.trim().replace(",", ".");
-    const valor = limpo === "" ? null : Number(limpo);
+    const quantidade = Number(rascunhoQuantidade);
+    if (!Number.isInteger(quantidade) || quantidade < 1) return;
 
-    if (valor !== null && (Number.isNaN(valor) || valor <= 0)) return;
+    const preco = Number(rascunhoPreco.trim().replace(",", "."));
+    if (!Number.isFinite(preco) || preco <= 0) return;
 
     const novo = {
-      chave: produto.chave,
-      gtin: produto.gtin,
-      nome: produto.desc,
-      preco: valor,
-      mercado: rascunhoMercado.trim(),
-      imagem: imagens[produto.gtin] || "",
-      adicionadoEm: new Date().toISOString(),
+      id: produto.id,
+      name: nomeApresentavel(produto.desc),
+      unit: extrairUnidade(produto.desc),
+      quantity: quantidade,
+      unitPrice: Number(preco.toFixed(2)),
+      market: rascunhoMercado.trim(),
+      image: imagens[produto.gtin] || "",
     };
 
-    const semEle = lista.filter((item) => item.chave !== produto.chave);
+    const semEle = lista.filter((item) => item.id !== produto.id);
     atualizarLista([...semEle, novo]);
     fecharForm();
   }
 
-  function removerDaLista(chave) {
-    atualizarLista(lista.filter((item) => item.chave !== chave));
-    if (formAberto === chave) fecharForm();
+  function removerDaLista(id) {
+    atualizarLista(lista.filter((item) => item.id !== id));
+    if (formAberto === id) fecharForm();
   }
 
   async function pesquisar(valor) {
@@ -364,12 +380,13 @@ function Products() {
 
         <div className="row g-4 buscar-resultados">
           {visiveis.map((produto) => {
-            const item = naLista(produto.chave);
+            const item = naLista(produto.id);
             const imagem = imagens[produto.gtin];
             const menor = produto.menor;
+            const unidade = extrairUnidade(produto.desc);
 
             return (
-              <div className="col-12 col-md-6 col-lg-4" key={produto.chave}>
+              <div className="col-12 col-md-6 col-lg-4" key={produto.id}>
                 <article className="produto">
                   <div className="produto-imagem">
                     {imagem ? (
@@ -381,7 +398,11 @@ function Products() {
                     )}
                   </div>
 
-                  <h2 className="produto-nome">{produto.desc}</h2>
+                  <h2 className="produto-nome">
+                    {nomeApresentavel(produto.desc)}
+                  </h2>
+
+                  {unidade && <p className="produto-unidade">{unidade}</p>}
 
                   <div className="produto-preco">
                     <span className="produto-linha-valor">
@@ -420,32 +441,56 @@ function Products() {
                     )}
                   </div>
 
-                  {formAberto === produto.chave ? (
+                  {formAberto === produto.id ? (
                     <div className="produto-form">
-                      <label
-                        className="produto-rotulo"
-                        htmlFor={`p-${produto.chave}`}
-                      >
-                        Preço
-                      </label>
-                      <input
-                        id={`p-${produto.chave}`}
-                        type="text"
-                        inputMode="decimal"
-                        className="produto-input"
-                        placeholder="Ex.: 24,90"
-                        value={rascunhoPreco}
-                        onChange={(e) => setRascunhoPreco(e.target.value)}
-                      />
+                      <div className="produto-form-dupla">
+                        <div>
+                          <label
+                            className="produto-rotulo"
+                            htmlFor={`q-${produto.id}`}
+                          >
+                            Quantidade
+                          </label>
+                          <input
+                            id={`q-${produto.id}`}
+                            type="number"
+                            min="1"
+                            step="1"
+                            className="produto-input"
+                            value={rascunhoQuantidade}
+                            onChange={(e) =>
+                              setRascunhoQuantidade(e.target.value)
+                            }
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            className="produto-rotulo"
+                            htmlFor={`p-${produto.id}`}
+                          >
+                            Preço unitário
+                          </label>
+                          <input
+                            id={`p-${produto.id}`}
+                            type="text"
+                            inputMode="decimal"
+                            className="produto-input"
+                            placeholder="Ex.: 24,90"
+                            value={rascunhoPreco}
+                            onChange={(e) => setRascunhoPreco(e.target.value)}
+                          />
+                        </div>
+                      </div>
 
                       <label
                         className="produto-rotulo"
-                        htmlFor={`m-${produto.chave}`}
+                        htmlFor={`m-${produto.id}`}
                       >
                         Mercado
                       </label>
                       <input
-                        id={`m-${produto.chave}`}
+                        id={`m-${produto.id}`}
                         type="text"
                         className="produto-input"
                         placeholder="Ex.: Atacadão"
@@ -479,14 +524,16 @@ function Products() {
                         }
                         onClick={() => abrirForm(produto)}
                       >
-                        {item ? "Na lista · editar" : "Adicionar à lista"}
+                        {item
+                          ? `Na lista · ${item.quantity} · editar`
+                          : "Adicionar à lista"}
                       </button>
 
                       {item && (
                         <button
                           type="button"
                           className="produto-remover"
-                          onClick={() => removerDaLista(produto.chave)}
+                          onClick={() => removerDaLista(produto.id)}
                         >
                           Remover
                         </button>

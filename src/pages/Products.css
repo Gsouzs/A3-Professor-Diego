@@ -350,6 +350,18 @@
   box-shadow: 0 0 0 3px rgba(11, 154, 99, .14);
 }
 
+.produto-unidade {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--cmp-slate, #5a6472);
+}
+
+.produto-form-dupla {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 10px;
+}
+
 .produto-form-acoes {
   display: flex;
   gap: 8px;

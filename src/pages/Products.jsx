@@ -1,26 +1,61 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
 import "./Products.css";
 
-const API_BUSCA = "https://search.openfoodfacts.org/search";
-const API_PRECOS = "https://prices.openfoodfacts.org/api/v1/prices";
+const API_PRECOS = "/precos-pr/produtos";
+const API_IMAGENS = "https://world.openfoodfacts.org/api/v2/search";
 
+const CHAVE_LISTA = "comparai:lista";
+
+const LOCAL = "-25.4284,-49.2733";
+const RAIO_KM = 15;
+const DIAS = 3;
 const POR_PAGINA = 12;
-const SUGESTOES = ["arroz", "feijão", "café", "leite", "macarrão"];
+const SUGESTOES = ["arroz", "feijão", "café", "leite", "açúcar"];
 
-function limparMarca(marcas) {
-  if (!marcas || marcas.length === 0) return "";
-  return marcas[0].replace(/^[a-z]{2}:/, "");
-}
-
-function formatarPreco(valor, moeda) {
+function formatarPreco(valor) {
   if (typeof valor !== "number") return "";
-  if (!moeda) return valor.toFixed(2).replace(".", ",");
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
-    currency: moeda,
+    currency: "BRL",
   }).format(valor);
+}
+
+function formatarDistancia(km) {
+  if (!Number.isFinite(km)) return "";
+  if (km < 1) return `${Math.round(km * 1000)} m`;
+  return `${km.toFixed(1).replace(".", ",")} km`;
+}
+
+function tempoRelativo(iso) {
+  if (!iso) return "";
+  const data = new Date(iso);
+  if (Number.isNaN(data.getTime())) return "";
+
+  const horas = Math.floor((Date.now() - data.getTime()) / 3600000);
+  if (horas < 1) return "agora há pouco";
+  if (horas < 24) return horas === 1 ? "há 1 hora" : `há ${horas} horas`;
+
+  const dias = Math.floor(horas / 24);
+  return dias === 1 ? "há 1 dia" : `há ${dias} dias`;
+}
+
+function lerLista() {
+  try {
+    const bruto = window.localStorage.getItem(CHAVE_LISTA);
+    const dados = bruto ? JSON.parse(bruto) : [];
+    return Array.isArray(dados) ? dados : [];
+  } catch {
+    return [];
+  }
+}
+
+function gravarLista(itens) {
+  try {
+    window.localStorage.setItem(CHAVE_LISTA, JSON.stringify(itens));
+  } catch {
+    return;
+  }
 }
 
 function paginasVisiveis(atual, total) {
@@ -35,94 +70,209 @@ function paginasVisiveis(atual, total) {
   return lista;
 }
 
-async function buscarProdutos(termo, pagina) {
-  const consulta = `${termo} AND countries:"en:brazil"`;
+async function buscarPrecos(termo) {
   const url =
-    `${API_BUSCA}?q=${encodeURIComponent(consulta)}` +
-    `&page_size=${POR_PAGINA}&page=${pagina}` +
-    `&fields=code,product_name,brands,image_url,quantity`;
+    `${API_PRECOS}?local=${LOCAL}` +
+    `&termo=${encodeURIComponent(termo)}` +
+    `&raio=${RAIO_KM}&dias=${DIAS}`;
 
   const resposta = await fetch(url);
-  if (!resposta.ok) throw new Error("A busca não respondeu");
+  if (!resposta.ok) throw new Error("A busca de preços não respondeu");
 
   const dados = await resposta.json();
-  return {
-    produtos: dados.hits || [],
-    total: dados.count || 0,
-    paginas: dados.page_count || 0,
-  };
+  return dados.produtos || [];
 }
 
-async function buscarMenorPreco(codigo) {
+function agruparPorProduto(registros) {
+  const mapa = new Map();
+
+  for (const registro of registros) {
+    const valor = Number(registro.valor);
+    if (!Number.isFinite(valor) || valor <= 0) continue;
+
+    const chave = registro.gtin || registro.desc;
+    if (!chave) continue;
+
+    const estabelecimento = registro.estabelecimento || {};
+    const oferta = {
+      valor,
+      mercado:
+        estabelecimento.nm_fan ||
+        estabelecimento.nm_emp ||
+        "Estabelecimento não informado",
+      bairro: estabelecimento.bairro || "",
+      cidade: estabelecimento.mun || "",
+      distancia: Number(registro.distkm),
+      data: registro.datahora || "",
+    };
+
+    const atual = mapa.get(chave);
+    if (atual) {
+      atual.ofertas.push(oferta);
+      continue;
+    }
+
+    mapa.set(chave, {
+      chave,
+      gtin: registro.gtin || "",
+      desc: registro.desc || "Produto sem nome",
+      ofertas: [oferta],
+    });
+  }
+
+  const lista = [...mapa.values()];
+
+  for (const produto of lista) {
+    produto.ofertas.sort((a, b) => a.valor - b.valor);
+    produto.menor = produto.ofertas[0];
+    produto.maior = produto.ofertas[produto.ofertas.length - 1];
+    produto.economia = produto.maior.valor - produto.menor.valor;
+  }
+
+  lista.sort((a, b) => a.menor.valor - b.menor.valor);
+  return lista;
+}
+
+async function buscarImagens(gtins) {
+  const codigos = gtins.filter(Boolean);
+  if (codigos.length === 0) return {};
+
   try {
     const resposta = await fetch(
-      `${API_PRECOS}?product_code=${codigo}&size=20&order_by=-date`
+      `${API_IMAGENS}?code=${codigos.join(",")}` +
+        `&fields=code,image_url&page_size=${codigos.length}`
     );
-    if (!resposta.ok) return null;
+    if (!resposta.ok) return {};
 
     const dados = await resposta.json();
-    const itens = dados.items || [];
-    if (itens.length === 0) return null;
-
-    const barato = itens.reduce((menor, atual) =>
-      atual.price < menor.price ? atual : menor
-    );
-
-    return {
-      valor: barato.price,
-      moeda: barato.currency,
-      loja: barato.location?.osm_name || "Estabelecimento não informado",
-      cidade: barato.location?.osm_address_city || "",
-      quantos: itens.length,
-    };
+    const mapa = {};
+    for (const produto of dados.products || []) {
+      if (produto.image_url) mapa[produto.code] = produto.image_url;
+    }
+    return mapa;
   } catch {
-    return null;
+    return {};
   }
 }
 
 function Products() {
-  const { logout } = useAuth();
-
   const [termo, setTermo] = useState("");
-  const [termoBuscado, setTermoBuscado] = useState("");
   const [produtos, setProdutos] = useState([]);
-  const [precos, setPrecos] = useState({});
+  const [imagens, setImagens] = useState({});
+  const [lista, setLista] = useState([]);
+  const [formAberto, setFormAberto] = useState("");
+  const [rascunhoPreco, setRascunhoPreco] = useState("");
+  const [rascunhoMercado, setRascunhoMercado] = useState("");
   const [pagina, setPagina] = useState(1);
-  const [paginas, setPaginas] = useState(0);
-  const [total, setTotal] = useState(0);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
   const [buscou, setBuscou] = useState(false);
 
-  async function pesquisar(valor, numeroPagina) {
+  const pedidos = useRef(new Set());
+
+  useEffect(() => {
+    setLista(lerLista());
+  }, []);
+
+  const paginas = Math.ceil(produtos.length / POR_PAGINA);
+  const visiveis = produtos.slice(
+    (pagina - 1) * POR_PAGINA,
+    pagina * POR_PAGINA
+  );
+
+  useEffect(() => {
+    const itens = produtos.slice(
+      (pagina - 1) * POR_PAGINA,
+      pagina * POR_PAGINA
+    );
+
+    const pendentes = itens
+      .map((produto) => produto.gtin)
+      .filter((gtin) => gtin && !pedidos.current.has(gtin));
+
+    if (pendentes.length === 0) return;
+    pendentes.forEach((gtin) => pedidos.current.add(gtin));
+
+    let ativo = true;
+    buscarImagens(pendentes).then((novas) => {
+      if (ativo) setImagens((antigas) => ({ ...antigas, ...novas }));
+    });
+
+    return () => {
+      ativo = false;
+    };
+  }, [pagina, produtos]);
+
+  function naLista(chave) {
+    return lista.find((item) => item.chave === chave);
+  }
+
+  function atualizarLista(itens) {
+    setLista(itens);
+    gravarLista(itens);
+  }
+
+  function abrirForm(produto) {
+    const existente = naLista(produto.chave);
+    setFormAberto(produto.chave);
+    setRascunhoPreco(
+      existente && typeof existente.preco === "number"
+        ? String(existente.preco).replace(".", ",")
+        : String(produto.menor.valor.toFixed(2)).replace(".", ",")
+    );
+    setRascunhoMercado(existente?.mercado || produto.menor.mercado);
+  }
+
+  function fecharForm() {
+    setFormAberto("");
+    setRascunhoPreco("");
+    setRascunhoMercado("");
+  }
+
+  function salvarNaLista(produto) {
+    const limpo = rascunhoPreco.trim().replace(",", ".");
+    const valor = limpo === "" ? null : Number(limpo);
+
+    if (valor !== null && (Number.isNaN(valor) || valor <= 0)) return;
+
+    const novo = {
+      chave: produto.chave,
+      gtin: produto.gtin,
+      nome: produto.desc,
+      preco: valor,
+      mercado: rascunhoMercado.trim(),
+      imagem: imagens[produto.gtin] || "",
+      adicionadoEm: new Date().toISOString(),
+    };
+
+    const semEle = lista.filter((item) => item.chave !== produto.chave);
+    atualizarLista([...semEle, novo]);
+    fecharForm();
+  }
+
+  function removerDaLista(chave) {
+    atualizarLista(lista.filter((item) => item.chave !== chave));
+    if (formAberto === chave) fecharForm();
+  }
+
+  async function pesquisar(valor) {
     const limpo = valor.trim();
     if (limpo.length < 2) return;
 
     setCarregando(true);
     setErro("");
     setProdutos([]);
-    setPrecos({});
+    setPagina(1);
+    fecharForm();
 
     try {
-      const resultado = await buscarProdutos(limpo, numeroPagina);
-
-      setProdutos(resultado.produtos);
-      setTotal(resultado.total);
-      setPaginas(resultado.paginas);
-      setPagina(numeroPagina);
-      setTermoBuscado(limpo);
+      const registros = await buscarPrecos(limpo);
+      setProdutos(agruparPorProduto(registros));
       setBuscou(true);
-
-      const resultados = await Promise.all(
-        resultado.produtos.map(async (produto) => [
-          produto.code,
-          await buscarMenorPreco(produto.code),
-        ])
-      );
-
-      setPrecos(Object.fromEntries(resultados));
     } catch {
-      setErro("Não foi possível buscar agora. Tente de novo em instantes.");
+      setErro(
+        "Não foi possível consultar os preços agora. Tente de novo em instantes."
+      );
     } finally {
       setCarregando(false);
     }
@@ -130,47 +280,23 @@ function Products() {
 
   function aoEnviar(evento) {
     evento.preventDefault();
-    pesquisar(termo, 1);
+    pesquisar(termo);
   }
 
   function usarSugestao(sugestao) {
     setTermo(sugestao);
-    pesquisar(sugestao, 1);
+    pesquisar(sugestao);
   }
 
   function irParaPagina(numero) {
-    if (carregando) return;
     if (numero < 1 || numero > paginas || numero === pagina) return;
-
-    pesquisar(termoBuscado, numero);
+    setPagina(numero);
+    fecharForm();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
     <div className="buscar">
-      <header className="buscar-topbar">
-        <div className="container buscar-topbar-inner">
-          <Link to="/inicio" className="buscar-brand">
-            Comparaí
-            <span className="buscar-brand-dot" aria-hidden="true" />
-          </Link>
-
-          <nav className="buscar-nav">
-            <Link to="/inicio" className="buscar-nav-link">
-              Início
-            </Link>
-
-            <Link to="/produtos" className="buscar-nav-link is-active">
-              Buscar Produtos
-            </Link>
-
-            <button type="button" className="buscar-nav-exit" onClick={logout}>
-              Sair
-            </button>
-          </nav>
-        </div>
-      </header>
-
       <main className="container buscar-main">
         <Link to="/inicio" className="buscar-voltar">
           Voltar
@@ -179,7 +305,8 @@ function Products() {
         <section className="buscar-cabecalho">
           <h1 className="buscar-titulo">Buscar Produtos</h1>
           <p className="buscar-subtitulo">
-            Pesquise um produto e veja o menor preço já registrado para ele.
+            Preços de notas fiscais emitidas nos últimos {DIAS} dias, em
+            estabelecimentos num raio de {RAIO_KM} km de Curitiba.
           </p>
         </section>
 
@@ -218,34 +345,35 @@ function Products() {
 
         {erro && <p className="buscar-erro">{erro}</p>}
 
-        {carregando && <p className="buscar-aviso">Procurando produtos...</p>}
+        {carregando && <p className="buscar-aviso">Consultando preços...</p>}
 
         {!carregando && buscou && produtos.length === 0 && !erro && (
           <p className="buscar-aviso">
-            Nenhum produto encontrado para esse termo.
+            Nenhuma nota fiscal com esse produto nos últimos {DIAS} dias.
           </p>
         )}
 
-        {!carregando && buscou && produtos.length > 0 && (
+        {!carregando && produtos.length > 0 && (
           <p className="buscar-total">
-            {total === 1
+            {produtos.length === 1
               ? "1 produto encontrado"
-              : `${total} produtos encontrados`}
+              : `${produtos.length} produtos encontrados`}
             {paginas > 1 ? ` · página ${pagina} de ${paginas}` : ""}
           </p>
         )}
 
         <div className="row g-4 buscar-resultados">
-          {produtos.map((produto) => {
-            const preco = precos[produto.code];
-            const marca = limparMarca(produto.brands);
+          {visiveis.map((produto) => {
+            const item = naLista(produto.chave);
+            const imagem = imagens[produto.gtin];
+            const menor = produto.menor;
 
             return (
-              <div className="col-12 col-md-6 col-lg-4" key={produto.code}>
+              <div className="col-12 col-md-6 col-lg-4" key={produto.chave}>
                 <article className="produto">
                   <div className="produto-imagem">
-                    {produto.image_url ? (
-                      <img src={produto.image_url} alt={produto.product_name} />
+                    {imagem ? (
+                      <img src={imagem} alt={produto.desc} />
                     ) : (
                       <span className="produto-sem-imagem" aria-hidden="true">
                         🛒
@@ -253,40 +381,122 @@ function Products() {
                     )}
                   </div>
 
-                  <h2 className="produto-nome">
-                    {produto.product_name || "Produto sem nome"}
-                  </h2>
-
-                  {marca && <p className="produto-marca">{marca}</p>}
-
-                  {produto.quantity && (
-                    <p className="produto-quantidade">{produto.quantity}</p>
-                  )}
+                  <h2 className="produto-nome">{produto.desc}</h2>
 
                   <div className="produto-preco">
-                    {preco ? (
-                      <>
-                        <span className="produto-valor">
-                          {formatarPreco(preco.valor, preco.moeda)}
-                        </span>
-                        <span className="produto-loja">
-                          {preco.loja}
-                          {preco.cidade ? ` · ${preco.cidade}` : ""}
-                        </span>
-                        <span className="produto-registros">
-                          {preco.quantos === 1
-                            ? "1 preço registrado"
-                            : `${preco.quantos} preços registrados`}
-                        </span>
-                      </>
-                    ) : (
-                      <span className="produto-sem-preco">
-                        Sem preço registrado
+                    <span className="produto-linha-valor">
+                      <span className="produto-valor">
+                        {formatarPreco(menor.valor)}
+                      </span>
+                      {produto.ofertas.length > 1 && (
+                        <span className="produto-tag-meu">menor preço</span>
+                      )}
+                    </span>
+
+                    <span className="produto-loja">{menor.mercado}</span>
+
+                    <span className="produto-registros">
+                      {[
+                        menor.bairro,
+                        menor.cidade,
+                        formatarDistancia(menor.distancia),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+
+                    <span className="produto-registros">
+                      Nota emitida {tempoRelativo(menor.data)}
+                    </span>
+
+                    {produto.ofertas.length > 1 && (
+                      <span className="produto-comparacao">
+                        {produto.ofertas.length} estabelecimentos · mais caro{" "}
+                        {formatarPreco(produto.maior.valor)}
+                        {produto.economia > 0
+                          ? ` · economia de ${formatarPreco(produto.economia)}`
+                          : ""}
                       </span>
                     )}
                   </div>
 
-                  <span className="produto-codigo">{produto.code}</span>
+                  {formAberto === produto.chave ? (
+                    <div className="produto-form">
+                      <label
+                        className="produto-rotulo"
+                        htmlFor={`p-${produto.chave}`}
+                      >
+                        Preço
+                      </label>
+                      <input
+                        id={`p-${produto.chave}`}
+                        type="text"
+                        inputMode="decimal"
+                        className="produto-input"
+                        placeholder="Ex.: 24,90"
+                        value={rascunhoPreco}
+                        onChange={(e) => setRascunhoPreco(e.target.value)}
+                      />
+
+                      <label
+                        className="produto-rotulo"
+                        htmlFor={`m-${produto.chave}`}
+                      >
+                        Mercado
+                      </label>
+                      <input
+                        id={`m-${produto.chave}`}
+                        type="text"
+                        className="produto-input"
+                        placeholder="Ex.: Atacadão"
+                        value={rascunhoMercado}
+                        onChange={(e) => setRascunhoMercado(e.target.value)}
+                      />
+
+                      <div className="produto-form-acoes">
+                        <button
+                          type="button"
+                          className="produto-salvar"
+                          onClick={() => salvarNaLista(produto)}
+                        >
+                          Salvar
+                        </button>
+                        <button
+                          type="button"
+                          className="produto-cancelar"
+                          onClick={fecharForm}
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="produto-acoes">
+                      <button
+                        type="button"
+                        className={
+                          item ? "produto-add is-na-lista" : "produto-add"
+                        }
+                        onClick={() => abrirForm(produto)}
+                      >
+                        {item ? "Na lista · editar" : "Adicionar à lista"}
+                      </button>
+
+                      {item && (
+                        <button
+                          type="button"
+                          className="produto-remover"
+                          onClick={() => removerDaLista(produto.chave)}
+                        >
+                          Remover
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {produto.gtin && (
+                    <span className="produto-codigo">{produto.gtin}</span>
+                  )}
                 </article>
               </div>
             );
@@ -299,7 +509,7 @@ function Products() {
               type="button"
               className="buscar-pagina buscar-pagina-passo"
               onClick={() => irParaPagina(pagina - 1)}
-              disabled={carregando || pagina === 1}
+              disabled={pagina === 1}
             >
               Anterior
             </button>
@@ -312,7 +522,6 @@ function Products() {
                   numero === pagina ? "buscar-pagina is-atual" : "buscar-pagina"
                 }
                 onClick={() => irParaPagina(numero)}
-                disabled={carregando}
                 aria-current={numero === pagina ? "page" : undefined}
               >
                 {numero}
@@ -323,7 +532,7 @@ function Products() {
               type="button"
               className="buscar-pagina buscar-pagina-passo"
               onClick={() => irParaPagina(pagina + 1)}
-              disabled={carregando || pagina === paginas}
+              disabled={pagina === paginas}
             >
               Próxima
             </button>

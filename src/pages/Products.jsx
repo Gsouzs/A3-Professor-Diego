@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./Products.css";
-import cartIcon from ../assets/icons/cart.svg;
+import cartIcon from "../assets/icons/cart.svg";
 
 const API_BUSCA = "https://search.openfoodfacts.org/search";
 const API_PRECOS = "https://prices.openfoodfacts.org/api/v1/prices";
@@ -44,6 +44,7 @@ async function buscarProdutos(termo, pagina) {
     `&fields=code,product_name,brands,image_url,quantity`;
 
   const resposta = await fetch(url);
+  console.log(resposta)
   if (!resposta.ok) throw new Error("A busca não respondeu");
 
   const dados = await resposta.json();
@@ -249,7 +250,7 @@ function Products() {
                       <img src={produto.image_url} alt={produto.product_name} />
                     ) : (
                       <span className="produto-sem-imagem" aria-hidden="true">
-                        <img src={cartIcon} alt="" width="15" height="15" />
+                        <img src={cartIcon} className="produto-sem-imagem-icon" alt="" width="70" height="70" />
                       </span>
                     )}
                   </div>

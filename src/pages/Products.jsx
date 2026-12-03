@@ -3,11 +3,13 @@ import { Link } from "react-router-dom";
 import "./Products.css";
 import cartIcon from "../assets/icons/cart.svg";
 
-const API_PRECOS = "/api-precos/shopping";
+const API_PRECOS_LOCAL = "/api-precos/shopping";
+const API_PRECOS_DIRETA = "https://grocery-pricing-api.p.rapidapi.com/shopping";
 
 const CHAVE_LISTA = "comparai:lista";
 const CHAVE_CACHE = "comparai:cache-precos";
 const CHAVE_CONSUMO = "comparai:consumo";
+const CHAVE_API_KEY = "comparai:rapidapi-key";
 
 const PAIS = "br";
 const LIMITE_MENSAL = 20;
@@ -97,6 +99,24 @@ function gravarJson(chave, valor) {
   }
 }
 
+function obterApiKey() {
+  try {
+    let chave = window.localStorage.getItem(CHAVE_API_KEY) || "";
+    if (!chave && !import.meta.env.DEV) {
+      const digitada = window.prompt(
+        "Cole sua chave de autorização"
+      );
+      if (digitada && digitada.trim()) {
+        chave = digitada.trim();
+        window.localStorage.setItem(CHAVE_API_KEY, chave);
+      }
+    }
+    return chave;
+  } catch {
+    return "";
+  }
+}
+
 function chaveDaBusca(termo, pagina) {
   return `${termo.toLowerCase()}|${pagina}`;
 }
@@ -154,10 +174,29 @@ async function buscarPrecos(termo, pagina) {
   corpo.append("page", String(pagina));
   corpo.append("country", PAIS);
 
-  const resposta = await fetch(`${API_PRECOS}?${parametros}`, {
+  const apiKey = obterApiKey();
+  const url = apiKey
+    ? `${API_PRECOS_DIRETA}?${parametros}`
+    : `${API_PRECOS_LOCAL}?${parametros}`;
+
+  const opcoes = {
     method: "POST",
     body: corpo,
-  });
+  };
+
+  if (apiKey) {
+    opcoes.headers = {
+      "x-rapidapi-key": apiKey,
+      "x-rapidapi-host": "grocery-pricing-api.p.rapidapi.com",
+    };
+  }
+
+  const resposta = await fetch(url, opcoes);
+
+  if (resposta.status === 401 || resposta.status === 403) {
+    window.localStorage.removeItem(CHAVE_API_KEY);
+    throw new Error("Chave de autorização inválida.");
+  }
 
   if (!resposta.ok) throw new Error("A busca de preços não respondeu");
 
@@ -324,7 +363,7 @@ function Products() {
       aplicarResultado(brutos, limpo, numeroPagina, null);
     } catch {
       setErro(
-        "Não foi possível consultar os preços agora. Pode ser o limite mensal de consultas da API."
+        "Não foi possível consultar os preços agora. Pode ser a chave de autorização ou o limite mensal de consultas da API."
       );
       setConsumo(somarConsumo());
       setTemProxima(false);
@@ -468,7 +507,13 @@ function Products() {
                       <img src={produto.imagem} alt={produto.titulo} />
                     ) : (
                       <span className="produto-sem-imagem" aria-hidden="true">
-                        <img src={cartIcon} className="produto-sem-imagem-icon" alt="" width="70" height="70" />
+                        <img
+                          src={cartIcon}
+                          className="produto-sem-imagem-icon"
+                          alt=""
+                          width="70"
+                          height="70"
+                        />
                       </span>
                     )}
                   </div>

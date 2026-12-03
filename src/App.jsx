@@ -48,8 +48,6 @@ function App() {
         <Route path="/minha-lista" element={<ShoppingList />} />
         <Route path="/produtos" element={<Products />} />
         <Route path="/mercados" element={<Markets />} />
-        <Route path="/comparar" element={<Placeholder title="Comparar Preços" />} />
-        <Route path="/enderecos" element={<Placeholder title="Meus Endereços" />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

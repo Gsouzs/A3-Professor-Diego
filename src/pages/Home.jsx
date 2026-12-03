@@ -23,18 +23,6 @@ const destinos = [
     icon: "X",
     path: "/mercados",
   },
-  {
-    title: "Comparar Preços",
-    description: "Comparar valores entre estabelecimentos",
-    icon: "Y",
-    path: "/comparar",
-  },
-  {
-    title: "Meus Endereços",
-    description: "Cadastrar e gerenciar endereços",
-    icon: "Z",
-    path: "/enderecos",
-  },
 ];
 
 function Home() {

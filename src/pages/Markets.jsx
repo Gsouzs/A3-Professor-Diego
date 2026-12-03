@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 
 import pinIcon from '../assets/icons/pin.svg';
 import chevronDownIcon from '../assets/icons/chevron-down.svg';
+import chevronLeftIcon from '../assets/icons/chevron-left.svg';
 import cartIcon from '../assets/icons/cart.svg';
 import crosshairIcon from '../assets/icons/crosshair.svg';
 
@@ -66,14 +67,6 @@ function MarketsContent ({ location, loading, error }) {
                 <div className="markets-map-container">
                     <aside className="markets-sheet-panel">
                         <div className="sheet-drag-handle mobile-only" />
-
-                        <div className="sheet-brand-header desktop-only">
-                            <Link to="/inicio" className="sheet-brand-logo">
-                                <span className="brand-c-icon">C</span>
-                                <span>Comparaí</span>
-                            </Link>
-                            <span className="user-avatar-badge">AN</span>
-                        </div>
 
                         <div className="sheet-title-row">
                             <div>

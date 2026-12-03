@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Products.css";
+import cartIcon from "../assets/icons/cart.svg";
 
 const API_PRECOS = "/precos-pr/produtos";
 const API_IMAGENS = "https://world.openfoodfacts.org/api/v2/search";
@@ -393,7 +394,7 @@ function Products() {
                       <img src={imagem} alt={produto.desc} />
                     ) : (
                       <span className="produto-sem-imagem" aria-hidden="true">
-                        🛒
+                        <img src={cartIcon} className="produto-sem-imagem-icon" alt="" width="70" height="70" />
                       </span>
                     )}
                   </div>

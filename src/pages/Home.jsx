@@ -1,8 +1,9 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { fetchListEstimates, loadShoppingList } from "../services/shoppingListService";
+import { formatBRL } from "../utils/formatters";
 import "./Home.css";
-import { Logo } from "../components/common/Logo";
-
 
 const destinos = [
   {
@@ -27,10 +28,32 @@ const destinos = [
 
 function Home() {
   const { logout } = useAuth();
+  const [items] = useState(() => loadShoppingList());
+  const [estimates, setEstimates] = useState({
+    totalEstimated: 0,
+    remainingTotal: 0,
+    bestMarket: null,
+  });
+
+  useEffect(() => {
+    let active = true;
+
+    fetchListEstimates(items).then((data) => {
+      if (active) {
+        setEstimates(data);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [items]);
+
+  const totalItems = items.length;
+  const checkedCount = items.filter((item) => item.checked).length;
 
   return (
     <div className="home">
-
       <main className="container home-main">
         <section className="home-hero">
           <div className="home-hero-content">
@@ -73,13 +96,29 @@ function Home() {
           <div>
             <h2 className="home-summary-title">Resumo das compras</h2>
 
-            <p className="home-summary-text">
-              Sua lista está vazia.{" "}
-              <Link to="/minha-lista" className="home-summary-link">
-                Adicione o primeiro produto
-              </Link>{" "}
-              para ver o resumo aqui.
-            </p>
+            {totalItems === 0 ? (
+              <p className="home-summary-text">
+                Sua lista está vazia.{" "}
+                <Link to="/minha-lista" className="home-summary-link">
+                  Adicione o primeiro produto
+                </Link>{" "}
+                para ver o resumo aqui.
+              </p>
+            ) : (
+              <p className="home-summary-text">
+                Você tem{" "}
+                <strong>
+                  {totalItems} {totalItems === 1 ? "item" : "itens"}
+                </strong>{" "}
+                na lista ({checkedCount}{" "}
+                {checkedCount === 1 ? "comprado" : "comprados"}) · Total
+                estimado de{" "}
+                <strong>{formatBRL(estimates.totalEstimated)}</strong>.{" "}
+                <Link to="/minha-lista" className="home-summary-link">
+                  Ver minha lista
+                </Link>
+              </p>
+            )}
           </div>
         </section>
       </main>

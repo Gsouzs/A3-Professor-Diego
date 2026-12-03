@@ -1,4 +1,4 @@
-const STORAGE_KEY = "shoppingList";
+const STORAGE_KEY = "comparai:lista";
 
 const INITIAL_ITEMS = [
     { id: "1", name: "Banana prata", unit: "1 kg", quantity: 2, unitPrice: 3.49, checked: true },
@@ -10,44 +10,63 @@ const INITIAL_ITEMS = [
     { id: "7", name: "Azeite extra virgem", unit: "500 ml", quantity: 1, unitPrice: 32.90, checked: false },
     { id: "8", name: "Leite integral", unit: "1 L", quantity: 6, unitPrice: 4.90, checked: true },
     { id: "9", name: "Pão de forma integral", unit: "500 g", quantity: 2, unitPrice: 8.49, checked: false },
-] // PROVISORIO POR ENQUANTO
+];
+
+function normalizeItem(item) {
+    return {
+        ...item,
+        name: item.name?.trim() || "Produto sem nome",
+        unit: typeof item.unit === "string" && item.unit.trim() !== "" ? item.unit.trim() : "un",
+        quantity: Number.isFinite(Number(item.quantity)) && Number(item.quantity) > 0 ? Number(item.quantity) : 1,
+        unitPrice: Number.isFinite(Number(item.unitPrice)) && Number(item.unitPrice) >= 0 ? Number(item.unitPrice) : 0,
+        checked: Boolean(item.checked),
+    };
+}
 
 export function loadShoppingList() {
     try {
-        const shoppingList = localStorage.getItem(STORAGE_KEY);
-        if (shoppingList) {
-            return JSON.parse(shoppingList);
+        const raw = localStorage.getItem(STORAGE_KEY);
+
+        if (raw === null) {
+            return INITIAL_ITEMS;
         }
+
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.map(normalizeItem) : [];
     } catch (error) {
         console.error("Erro ao ler a lista de compras do localStorage:", error);
+        return [];
     }
-    return INITIAL_ITEMS;
 }
 
 export function saveShoppingList(shoppingList) {
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(shoppingList));
+        const normalized = Array.isArray(shoppingList) ? shoppingList.map(normalizeItem) : [];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
     } catch (error) {
         console.error("Erro ao salvar a lista de compras no localStorage:", error);
     }
 }
 
 export async function fetchListEstimates(items) {
-    const totalEstimated = items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+    const totalEstimated = items.reduce(
+        (sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.unitPrice) || 0),
+        0
+    );
 
-    const remainingTotal = items.filter((item) => !item.checked).reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
-
+    const remainingTotal = items
+        .filter((item) => !item.checked)
+        .reduce((sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.unitPrice) || 0), 0);
 
     return {
         totalEstimated,
         remainingTotal,
-        bestMarket: {
-            name: "Supermercado A",
-            distanceKm: 2.5,
-            estimatedSavings: totalEstimated > 0 ? 18.75 : 0,
-        }
-    }
-
-};
-
-    
+        bestMarket: totalEstimated > 0
+            ? {
+                name: "Supermercado A",
+                distanceKm: 2.5,
+                estimatedSavings: 18.75,
+            }
+            : null,
+    };
+}

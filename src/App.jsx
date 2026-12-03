@@ -6,6 +6,7 @@ import Login from "./pages/Login";
 import Home from "./pages/Home";
 import Products from "./pages/Products";
 import Markets from "./pages/Markets";
+import ShoppingList from "./pages/ShoppingList";
 
 import "./App.css";
 
@@ -44,7 +45,7 @@ function App() {
 
       <Route element={<MainLayout />}>
         <Route path="/inicio" element={<Home />} />
-        <Route path="/minha-lista" element={<Placeholder title="Minha Lista" />} />
+        <Route path="/minha-lista" element={<ShoppingList />} />
         <Route path="/produtos" element={<Products />} />
         <Route path="/mercados" element={<Markets />} />
         <Route path="/comparar" element={<Placeholder title="Comparar Preços" />} />

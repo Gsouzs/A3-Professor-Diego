@@ -1,36 +1,38 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./Home.css";
+import { Logo } from "../components/common/Logo";
+
 
 const destinos = [
   {
     title: "Minha Lista",
     description: "Criar, editar e organizar listas",
-    icon: "🛒",
+    icon: "V",
     path: "/minha-lista",
   },
   {
     title: "Buscar Produtos",
     description: "Pesquisar produtos em um catálogo",
-    icon: "🔎",
+    icon: "W",
     path: "/produtos",
   },
   {
     title: "Mercados Próximos",
     description: "Encontrar supermercados próximos",
-    icon: "🏪",
+    icon: "X",
     path: "/mercados",
   },
   {
     title: "Comparar Preços",
     description: "Comparar valores entre estabelecimentos",
-    icon: "📊",
+    icon: "Y",
     path: "/comparar",
   },
   {
     title: "Meus Endereços",
     description: "Cadastrar e gerenciar endereços",
-    icon: "📍",
+    icon: "Z",
     path: "/enderecos",
   },
 ];
@@ -40,28 +42,6 @@ function Home() {
 
   return (
     <div className="home">
-      <header className="home-topbar">
-        <div className="container home-topbar-inner">
-          <Link to="/inicio" className="home-brand">
-            Comparaí
-            <span className="home-brand-dot" aria-hidden="true" />
-          </Link>
-
-          <nav className="home-nav">
-            <Link to="/inicio" className="home-nav-link is-active">
-              Início
-            </Link>
-
-            <Link to="/minha-lista" className="home-nav-link">
-              Minha Lista
-            </Link>
-
-            <button type="button" className="home-nav-exit" onClick={logout}>
-              Sair
-            </button>
-          </nav>
-        </div>
-      </header>
 
       <main className="container home-main">
         <section className="home-hero">
@@ -99,7 +79,7 @@ function Home() {
 
         <section className="home-summary">
           <span className="home-summary-icon" aria-hidden="true">
-            🧾
+            A
           </span>
 
           <div>

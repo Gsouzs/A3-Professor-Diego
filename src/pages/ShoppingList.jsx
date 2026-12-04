@@ -127,7 +127,9 @@ function ShoppingList() {
                                         <div className="item-letter-badge">{item.name.charAt(0).toUpperCase()}</div>
                                         <div className="item-info">
                                             <span className="item-name">{item.name}</span>
-                                            <span className="item-unit">{item.unit}</span>
+                                            <span className="item-info-bottom">
+                                                <span className="item-unit">{item.unit}</span> • <span className="item-market">{item.market}</span>
+                                            </span>
                                         </div>
                                         <div className="item-right-controls">
                                             <div className="item-qty-stepper">

@@ -227,7 +227,7 @@
   text-overflow: ellipsis;
 }
 
-.item-unit {
+.item-unit, .item-market {
   font-size: 0.78rem;
   color: var(--cmp-slate, #5a6472);
 }

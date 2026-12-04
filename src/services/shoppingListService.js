@@ -1,15 +1,15 @@
 const STORAGE_KEY = "comparai:lista";
 
 const INITIAL_ITEMS = [
-    { id: "1", name: "Banana prata", unit: "1 kg", quantity: 2, unitPrice: 3.49, checked: true },
-    { id: "2", name: "Tomate italiano", unit: "1 kg", quantity: 1, unitPrice: 7.49, checked: false },
-    { id: "3", name: "Alface crespa", unit: "unidade", quantity: 2, unitPrice: 2.50, checked: false },
-    { id: "4", name: "Arroz branco tipo 1", unit: "5 kg", quantity: 1, unitPrice: 24.90, checked: true },
-    { id: "5", name: "Feijão carioca", unit: "1 kg", quantity: 2, unitPrice: 7.99, checked: false },
-    { id: "6", name: "Café torrado", unit: "500 g", quantity: 1, unitPrice: 18.90, checked: false },
-    { id: "7", name: "Azeite extra virgem", unit: "500 ml", quantity: 1, unitPrice: 32.90, checked: false },
-    { id: "8", name: "Leite integral", unit: "1 L", quantity: 6, unitPrice: 4.90, checked: true },
-    { id: "9", name: "Pão de forma integral", unit: "500 g", quantity: 2, unitPrice: 8.49, checked: false },
+    { id: "1", name: "Banana prata", unit: "1 kg", quantity: 2, unitPrice: 3.49, checked: true, market: "Supermercado A" },
+    { id: "2", name: "Tomate italiano", unit: "1 kg", quantity: 1, unitPrice: 7.49, checked: false, market: "Supermercado B" },
+    { id: "3", name: "Alface crespa", unit: "unidade", quantity: 2, unitPrice: 2.50, checked: false, market: "Supermercado C" },
+    { id: "4", name: "Arroz branco tipo 1", unit: "5 kg", quantity: 1, unitPrice: 24.90, checked: true, market: "Supermercado D" },
+    { id: "5", name: "Feijão carioca", unit: "1 kg", quantity: 2, unitPrice: 7.99, checked: false, market: "Supermercado E" },
+    { id: "6", name: "Café torrado", unit: "500 g", quantity: 1, unitPrice: 18.90, checked: false, market: "Supermercado F" },
+    { id: "7", name: "Azeite extra virgem", unit: "500 ml", quantity: 1, unitPrice: 32.90, checked: false, market: "Supermercado G" },
+    { id: "8", name: "Leite integral", unit: "1 L", quantity: 6, unitPrice: 4.90, checked: true, market: "Supermercado H" },
+    { id: "9", name: "Pão de forma integral", unit: "500 g", quantity: 2, unitPrice: 8.49, checked: false, market: "Supermercado I" },
 ];
 
 function normalizeItem(item) {
